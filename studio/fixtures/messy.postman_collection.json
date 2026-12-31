@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Stitchcall messy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tickets",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(201);",
+              "pm.environment.set(\"ticketId\", pm.response.json().id);",
+              "pm.environment.set(\"trace\", pm.response.headers.get(\"X-Trace\"));",
+              "if (pm.response.responseTime < 100) { pm.environment.set(\"fastId\", pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read ticket",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "header": [
+          {
+            "key": "X-Trace",
+            "value": "{{trace}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().state).to.eql(\"open\");",
+              "pm.sendRequest(\"{{baseUrl}}/extra\", function () {});",
+              "console.log(\"Review <b>ticket</b>\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

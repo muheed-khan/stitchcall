@@ -1,0 +1,14 @@
+[
+  {
+    "method": "GET",
+    "url": "/posts/1"
+  },
+  {
+    "method": "GET",
+    "url": "/users/{{ .responses.check-health.userId }}"
+  },
+  {
+    "method": "GET",
+    "url": "/users/{{ .responses.fetch-user.id }}/todos"
+  }
+]

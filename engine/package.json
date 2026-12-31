@@ -1,0 +1,37 @@
+{
+  "name": "stitchcall-engine",
+  "version": "0.2.0",
+  "description": "Automate sequential HTTP workflows through JSON configuration. Create, edit and execute via visual Studio or CLI. Supports conditional execution, response chaining, user input prompts, and validations.",
+  "main": "lib/index.js",
+  "bin": {
+    "stitchcall": "bin/stitchcall.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/stitchcall.js",
+    "demo": "node bin/stitchcall.js studio --demo"
+  },
+  "keywords": [
+    "http",
+    "api",
+    "testing",
+    "sequence",
+    "workflow",
+    "automation",
+    "api-testing",
+    "rest-api",
+    "postman",
+    "newman"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "express": "^4.18.0",
+    "open": "^8.4.0"
+  },
+  "devDependencies": {},
+  "private": true
+}

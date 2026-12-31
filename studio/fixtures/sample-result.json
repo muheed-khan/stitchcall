@@ -1,0 +1,220 @@
+{
+  "formatVersion": 1,
+  "source": {
+    "collectionName": "Stitchcall messy",
+    "requestCount": 2
+  },
+  "config": {
+    "variables": {
+      "baseUrl": "http://127.0.0.1:4381"
+    },
+    "nodes": [
+      {
+        "id": "create-ticket",
+        "name": "Create ticket",
+        "method": "POST",
+        "url": "{{ .vars.baseUrl }}/tickets",
+        "validations": [
+          {
+            "httpStatusCode": 201
+          }
+        ],
+        "captures": [
+          {
+            "name": "ticketId",
+            "from": "body",
+            "path": ".id"
+          },
+          {
+            "name": "trace",
+            "from": "header",
+            "header": "X-Trace"
+          }
+        ],
+        "importNotes": [
+          {
+            "status": "notConverted",
+            "source": "pm.environment.set(\"fastId\", pm.response.json().id);",
+            "reason": "Runs only when (pm.response.responseTime < 100). This kind of condition has no no-code equivalent, so the line was left out and never runs unconditionally.",
+            "kind": "capture",
+            "scope": "request",
+            "scriptType": "test",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "id": "read-ticket",
+        "name": "Read ticket",
+        "method": "GET",
+        "url": "{{ .vars.baseUrl }}/tickets/{{ .captures.ticketId }}",
+        "headers": {
+          "X-Trace": "{{ .captures.trace }}"
+        },
+        "validations": [
+          {
+            "httpStatusCode": 200
+          },
+          {
+            "jsonpath": ".state",
+            "equals": "open"
+          }
+        ],
+        "importNotes": [
+          {
+            "status": "notConverted",
+            "source": "pm.sendRequest(\"{{baseUrl}}/extra\", function () {});",
+            "reason": "Sends an extra request from inside a script. Add it to the flow as its own step.",
+            "kind": "other",
+            "scope": "request",
+            "scriptType": "test",
+            "line": 3
+          }
+        ]
+      }
+    ]
+  },
+  "report": {
+    "summary": {
+      "statements": 8,
+      "converted": 5,
+      "partial": 0,
+      "notConverted": 2,
+      "ignored": 1,
+      "notices": 0
+    },
+    "items": [
+      {
+        "nodeId": "create-ticket",
+        "requestName": "Create ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 1,
+        "source": "pm.response.to.have.status(201);",
+        "status": "converted",
+        "kind": "statusCheck",
+        "target": "validations[0]",
+        "reason": "Checks that the status is 201."
+      },
+      {
+        "nodeId": "create-ticket",
+        "requestName": "Create ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 2,
+        "source": "pm.environment.set(\"ticketId\", pm.response.json().id);",
+        "status": "converted",
+        "kind": "capture",
+        "target": "captures[0]",
+        "reason": "Saves response field .id as \"ticketId\"."
+      },
+      {
+        "nodeId": "create-ticket",
+        "requestName": "Create ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 3,
+        "source": "pm.environment.set(\"trace\", pm.response.headers.get(\"X-Trace\"));",
+        "status": "converted",
+        "kind": "capture",
+        "target": "captures[1]",
+        "reason": "Saves response header \"X-Trace\" as \"trace\"."
+      },
+      {
+        "nodeId": "create-ticket",
+        "requestName": "Create ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 4,
+        "source": "pm.environment.set(\"fastId\", pm.response.json().id);",
+        "status": "notConverted",
+        "kind": "capture",
+        "target": null,
+        "reason": "Runs only when (pm.response.responseTime < 100). This kind of condition has no no-code equivalent, so the line was left out and never runs unconditionally."
+      },
+      {
+        "nodeId": "read-ticket",
+        "requestName": "Read ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 1,
+        "source": "pm.response.to.have.status(200);",
+        "status": "converted",
+        "kind": "statusCheck",
+        "target": "validations[0]",
+        "reason": "Checks that the status is 200."
+      },
+      {
+        "nodeId": "read-ticket",
+        "requestName": "Read ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 2,
+        "source": "pm.expect(pm.response.json().state).to.eql(\"open\");",
+        "status": "converted",
+        "kind": "fieldCheck",
+        "target": "validations[1]",
+        "reason": "Checks that response field .state equals \"open\"."
+      },
+      {
+        "nodeId": "read-ticket",
+        "requestName": "Read ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 3,
+        "source": "pm.sendRequest(\"{{baseUrl}}/extra\", function () {});",
+        "status": "notConverted",
+        "kind": "other",
+        "target": null,
+        "reason": "Sends an extra request from inside a script. Add it to the flow as its own step."
+      },
+      {
+        "nodeId": "read-ticket",
+        "requestName": "Read ticket",
+        "scope": "request",
+        "scriptType": "test",
+        "line": 4,
+        "source": "console.log(\"Review <b>ticket</b>\");",
+        "status": "ignored",
+        "kind": "other",
+        "target": null,
+        "reason": "Prints to the Postman console. It does not change the test."
+      }
+    ],
+    "notices": [],
+    "variables": [
+      {
+        "name": "ticketId",
+        "flowName": "ticketId",
+        "setBy": [
+          "create-ticket"
+        ],
+        "usedBy": [
+          "read-ticket"
+        ],
+        "resolution": "capture"
+      },
+      {
+        "name": "trace",
+        "flowName": "trace",
+        "setBy": [
+          "create-ticket"
+        ],
+        "usedBy": [
+          "read-ticket"
+        ],
+        "resolution": "capture"
+      },
+      {
+        "name": "baseUrl",
+        "flowName": "baseUrl",
+        "setBy": [],
+        "usedBy": [
+          "create-ticket",
+          "read-ticket"
+        ],
+        "resolution": "environment"
+      }
+    ]
+  }
+}

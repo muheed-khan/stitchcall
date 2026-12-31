@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stitchcall Studio</title>
+  <link rel="stylesheet" href="/flow/ui.css">
+  <link rel="stylesheet" href="/start.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { start } from '/flow/ui.js';
+    import { mount as home } from '/start.js';
+    import { mount as editor } from '/flow/flow.js';
+    import { mount as review } from '/import/import.js';
+    start({ start: home, import: review, flow: editor });
+  </script>
+</body>
+</html>

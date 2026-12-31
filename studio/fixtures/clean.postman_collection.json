@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "Stitchcall clean",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tickets",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(201);",
+              "pm.environment.set(\"ticketId\", pm.response.json().id);",
+              "pm.environment.set(\"trace\", pm.response.headers.get(\"X-Trace\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read ticket",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "header": [
+          {
+            "key": "X-Trace",
+            "value": "{{trace}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().state).to.eql(\"open\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

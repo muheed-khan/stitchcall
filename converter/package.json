@@ -1,0 +1,12 @@
+{
+  "name": "stitchcall-converter",
+  "version": "0.1.0",
+  "description": "Turns Postman collection scripts into no-code flow steps and reports every line it could not convert.",
+  "main": "index.js",
+  "bin": { "stitchcall-convert": "bin/convert.js" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "dependencies": { "acorn": "^8.14.0" }
+}

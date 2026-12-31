@@ -1,0 +1,94 @@
+{
+  "info": { "name": "Shop demo", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [{ "key": "currency", "value": "EUR" }],
+  "event": [
+    { "listen": "test", "script": { "type": "text/javascript", "exec": [
+      "pm.test('fast enough', () => pm.expect(pm.response.responseTime).to.be.below(5000));"
+    ] } }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "event": [
+        { "listen": "test", "script": { "exec": [
+          "pm.test(\"Status code is 200\", function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "const json = pm.response.json();",
+          "pm.environment.set(\"token\", json.data.token);",
+          "pm.collectionVariables.set(\"reqId\", pm.response.headers.get(\"X-Request-Id\"));",
+          "if (json.refresh) {",
+          "    pm.environment.set(\"refresh\", json.refresh);",
+          "}",
+          "pm.test(\"token is text\", () => {",
+          "    pm.expect(json.data.token).to.be.a(\"string\");",
+          "});",
+          "console.log(json);"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"user\": \"{{user}}\", \"pin\": {{pin}} }" },
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "2. Create order",
+      "event": [
+        { "listen": "prerequest", "script": { "exec": [
+          "pm.request.headers.add({ key: \"X-Trace\", value: pm.environment.get(\"reqId\") });",
+          "pm.request.headers.add({ key: \"X-Signature\", value: CryptoJS.HmacSHA256(\"a\", \"b\").toString() });"
+        ] } },
+        { "listen": "test", "script": { "exec": [
+          "pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+          "if (pm.response.code === 201) {",
+          "    pm.environment.set(\"orderId\", pm.response.json().id);",
+          "}",
+          "for (const line of pm.response.json().lines) {",
+          "    pm.expect(line.qty).to.be.above(0);",
+          "}",
+          "pm.sendRequest(\"https://example.invalid/ping\", function () {});"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": { "mode": "raw", "raw": "{ \"item\": \"book\", \"qty\": 2, \"currency\": \"{{currency}}\" }", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] }
+      }
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get order",
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "var data = JSON.parse(responseBody);",
+              "tests[\"ok\"] = responseCode.code === 200;",
+              "pm.expect(data.status).to.eql(\"NEW\");",
+              "pm.expect(data.lines).to.have.lengthOf(2);",
+              "pm.expect(data.total).to.be.above(10).and.below(100);",
+              "pm.expect(data.id).to.eql(pm.environment.get(\"orderId\"));",
+              "pm.response.to.have.header(\"Content-Type\");",
+              "pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+              "pm.expect(data.tags).to.include(\"gift\");",
+              "pm.expect(data.note).to.not.exist;",
+              "postman.setNextRequest(null);",
+              "pm.expect(_.sum(data.lines.map(l => l.qty))).to.eql(3);"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Old", "value": "1", "disabled": true }],
+            "url": { "raw": "{{baseUrl}}/orders/:id?expand=lines&debug=1", "host": ["{{baseUrl}}"], "path": ["orders", ":id"],
+              "query": [{ "key": "expand", "value": "lines" }, { "key": "debug", "value": "1", "disabled": true }],
+              "variable": [{ "key": "id", "value": "{{orderId}}" }] }
+          }
+        }
+      ]
+    }
+  ]
+}

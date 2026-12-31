@@ -1,0 +1,19 @@
+/* Shared look for every screen. Values come from design/screens. */
+@font-face{font-family:Inter;src:url(fonts/Inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(fonts/JetBrainsMono.woff2) format('woff2');font-weight:100 800;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(fonts/SpaceGrotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
+:root{color-scheme:light;--bg:#EEF1F4;--card:#FFFFFF;--soft:#F6F8FA;--line:#D5DCE3;--ink:#131A21;--mute:#53606D;--act:#1F4FD8;--on:#FFFFFF;--pick:#E6EDFF;--ok:#0A6B4A;--okb:#DDF3E9;--bad:#A8261A;--badb:#FCE6E2;--warn:#7A4A00;--warnb:#FFF0D2}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0D1115;--card:#161C22;--soft:#1C242C;--line:#2F3A45;--ink:#E9EEF3;--mute:#9FACB9;--act:#8FB0FF;--on:#0D1115;--pick:#1E2C4A;--ok:#6FDDB0;--okb:#123528;--bad:#FF9C8F;--badb:#43201B;--warn:#FFD08A;--warnb:#3B2A0D}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5}
+.screen{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}
+a{color:var(--act)}a:hover{color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+[hidden]{display:none!important}
+.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:13px}
+.v0,.v1,.v2,.v3{border-radius:6px;padding:2px 7px;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:12.5px;font-weight:500}
+.v0{background:#FFD98A;color:#4A3000}.v1{background:#A6E3DC;color:#06403A}.v2{background:#F6BBD3;color:#5A1133}.v3{background:#CFC6F7;color:#2E1D74}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-family:'Space Grotesk',Inter,sans-serif;font-weight:600;font-size:17px}
+.theme{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:grid;place-items:center}

@@ -1,0 +1,10 @@
+{
+  "name": "stitchcall-studio",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  },
+  "scripts": {
+    "test": "node --test e2e/chain.test.js e2e/browser.test.js"
+  }
+}
